@@ -1,0 +1,33 @@
+// Template: authenticated page inside the (app) route group.
+// Copy to `src/app/(app)/<segment>/page.tsx` and replace placeholders.
+//
+// This page is automatically wrapped by:
+//   - `app/layout.tsx` (root html/body/font)
+//   - `app/(app)/layout.tsx` (session check + sidebar)
+// so you do NOT need to add the sidebar yourself. You DO still need an
+// `auth()` check here if you want to read the user's id for queries.
+
+import { redirect } from "next/navigation";
+
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+
+export default async function ExamplePage(/* {
+  params,
+}: {
+  params: Promise<{ id: string }>;
+} */) {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+
+  // const { id } = await params;
+
+  void prisma;
+
+  return (
+    <div className="mx-auto max-w-2xl px-6 py-10">
+      <h1 className="text-2xl font-semibold">Example page</h1>
+      <p className="mt-2 text-sm text-muted">Replace me.</p>
+    </div>
+  );
+}

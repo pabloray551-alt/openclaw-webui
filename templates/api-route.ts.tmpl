@@ -1,0 +1,56 @@
+// Template: API route handler.
+// Copy to `src/app/api/<segment>/route.ts` and replace placeholders.
+//
+// Conventions enforced by this project:
+//   1. Every route that touches user data starts with an `auth()` check.
+//   2. Request bodies are validated with zod (never trust incoming JSON).
+//   3. Responses use `NextResponse.json({...})`.
+//   4. Params from dynamic segments are a Promise — await before use.
+
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+
+const bodySchema = z.object({
+  // TODO: describe the request shape.
+  example: z.string().trim().min(1),
+});
+
+export async function GET(
+  _request: Request
+  // { params }: { params: Promise<{ id: string }> } // ← for dynamic routes
+) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // const { id } = await params;
+
+  // TODO: query logic
+  void prisma;
+
+  return NextResponse.json({ ok: true });
+}
+
+export async function POST(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid body", issues: parsed.error.issues },
+      { status: 400 }
+    );
+  }
+
+  // TODO: mutation logic
+  void prisma;
+
+  return NextResponse.json({ ok: true }, { status: 201 });
+}

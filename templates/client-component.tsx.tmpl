@@ -1,0 +1,25 @@
+// Template: client component.
+// Copy to `src/components/<area>/<name>.tsx` and replace placeholders.
+//
+// Conventions:
+//   - First line MUST be "use client" if you use state, effects, or browser APIs.
+//   - Use the `cn` helper from `@/lib/utils` to merge Tailwind classes.
+//   - Prefer primitives from `src/components/ui/` over raw HTML for buttons/inputs.
+
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export function ExampleComponent({ className }: { className?: string }) {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div className={cn("flex items-center gap-2", className)}>
+      <span className="text-sm text-muted">Count: {count}</span>
+      <Button onClick={() => setCount((c) => c + 1)}>Increment</Button>
+    </div>
+  );
+}
