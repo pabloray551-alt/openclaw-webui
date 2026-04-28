@@ -1,0 +1,25 @@
+// Шаблон: клиентский компонент.
+// Скопируйте в `src/components/<area>/<name>.tsx` и замените плейсхолдеры.
+//
+// Конвенции:
+//   - Первая строка ОБЯЗАНА быть "use client", если используете state, эффекты или browser API.
+//   - Используйте хелпер `cn` из `@/lib/utils` для объединения Tailwind-классов.
+//   - Для кнопок/инпутов берите примитивы из `src/components/ui/`, а не голый HTML.
+
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export function ExampleComponent({ className }: { className?: string }) {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div className={cn("flex items-center gap-2", className)}>
+      <span className="text-sm text-muted">Count: {count}</span>
+      <Button onClick={() => setCount((c) => c + 1)}>Increment</Button>
+    </div>
+  );
+}

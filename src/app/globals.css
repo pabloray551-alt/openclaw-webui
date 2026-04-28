@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* ChatGPT-inspired palette. Light theme first, dark in @media block. */
+:root {
+  --background: #ffffff;
+  --surface: #f7f7f8;
+  --surface-2: #ececf1;
+  --foreground: #0d0d0d;
+  --muted: #6b6b73;
+  --border: #e5e5e7;
+  --accent: #10a37f;
+  --accent-foreground: #ffffff;
+  --danger: #d24848;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0d0d0d;
+    --surface: #171717;
+    --surface-2: #212121;
+    --foreground: #ececec;
+    --muted: #9a9aa4;
+    --border: #2a2a2a;
+    --accent: #19c37d;
+    --accent-foreground: #0d0d0d;
+    --danger: #ef6767;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  border-color: var(--border);
+}
+
+/* Markdown content tweaks */
+.prose-chat :where(pre) {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.prose-chat :where(code) {
+  background: var(--surface-2);
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.prose-chat :where(pre code) {
+  background: transparent;
+  padding: 0;
+}
+.prose-chat :where(a) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-chat :where(p, ul, ol, blockquote) {
+  margin: 0.5rem 0;
+}
+.prose-chat :where(ul, ol) {
+  padding-left: 1.25rem;
+}
+.prose-chat :where(ul) {
+  list-style: disc;
+}
+.prose-chat :where(ol) {
+  list-style: decimal;
+}
+.prose-chat :where(h1, h2, h3, h4) {
+  font-weight: 600;
+  margin: 0.75rem 0 0.25rem;
+}
+
+/* Highlight.js base */
+.hljs {
+  color: var(--foreground);
+  background: transparent;
+}

@@ -1,0 +1,33 @@
+// Шаблон: авторизованная страница внутри группы роутов (app).
+// Скопируйте в `src/app/(app)/<segment>/page.tsx` и замените плейсхолдеры.
+//
+// Эта страница автоматически оборачивается:
+//   - `app/layout.tsx` (корневой html/body/font)
+//   - `app/(app)/layout.tsx` (проверка сессии + сайдбар)
+// то есть сайдбар добавлять руками НЕ нужно. Но вызов `auth()` здесь всё
+// равно нужен, если вы хотите получить id пользователя для запросов.
+
+import { redirect } from "next/navigation";
+
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+
+export default async function ExamplePage(/* {
+  params,
+}: {
+  params: Promise<{ id: string }>;
+} */) {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+
+  // const { id } = await params;
+
+  void prisma;
+
+  return (
+    <div className="mx-auto max-w-2xl px-6 py-10">
+      <h1 className="text-2xl font-semibold">Example page</h1>
+      <p className="mt-2 text-sm text-muted">Замените меня.</p>
+    </div>
+  );
+}
