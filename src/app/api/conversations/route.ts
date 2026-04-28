@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 /**
- * GET /api/conversations — list the current user's conversations, newest first.
+ * GET /api/conversations — список диалогов текущего пользователя, новые сверху.
  */
 export async function GET() {
   const session = await auth();
@@ -27,7 +27,7 @@ const createSchema = z.object({
 });
 
 /**
- * POST /api/conversations — create a new conversation and return it.
+ * POST /api/conversations — создать новый диалог и вернуть его.
  */
 export async function POST(request: Request) {
   const session = await auth();

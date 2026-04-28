@@ -14,12 +14,12 @@ import {
  *
  * Body: { conversationId: string, content: string, model?: string }
  *
- * Flow:
- *   1. Persist the user message.
- *   2. Stream a completion from the configured openclaw Gateway.
- *   3. Re-emit plain content deltas as SSE (`data: <chunk>`) so the browser
- *      can render them with any SSE-capable reader (EventSource or fetch+ReadableStream).
- *   4. Persist the assistant message once streaming completes.
+ * Поток:
+ *   1. Сохраняем сообщение пользователя.
+ *   2. Стримим completion от настроенного openclaw Gateway.
+ *   3. Переотправляем content-дельты в виде SSE (`data: <chunk>`), чтобы
+ *      браузер мог отрендерить их любым SSE-ридером (EventSource или fetch+ReadableStream).
+ *   4. Сохраняем сообщение ассистента после завершения стриминга.
  */
 
 const bodySchema = z.object({
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
             },
           });
         } catch {
-          // Persistence errors are already surfaced via logs; don't crash the stream.
+          // Ошибки сохранения уже видны в логах — не валим стрим.
         }
       }
     },

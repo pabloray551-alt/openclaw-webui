@@ -1,52 +1,52 @@
-# Playbook: add a route / page / API endpoint
+# Плейбук: добавить роут / страницу / API-эндпоинт
 
-Use this when the user asks for something like:
+Используйте, когда пользователь просит что-то вроде:
 
-- "add a page at `/skills` that lists installed skills"
-- "add an API route `POST /api/regenerate` that re-runs the last assistant message"
-- "add a settings field for the default model"
+- «добавь страницу `/skills`, которая показывает установленные скиллы»
+- «добавь API-роут `POST /api/regenerate`, который перезапускает последний ответ ассистента»
+- «добавь в настройки поле для модели по умолчанию»
 
-## Required context
+## Обязательный контекст
 
-Always read these first, in this order:
+Всегда читайте сначала, в этом порядке:
 
-1. `AGENTS.md` — repo-wide rules (Next.js 16 breaking changes).
-2. `.agents/skills/adding-routes/SKILL.md` — conventions for this project.
-3. `templates/api-route.ts.tmpl` and/or `templates/page.tsx.tmpl` — copy-ready scaffolds.
-4. `src/proxy.ts` — to decide whether the new route is auth-gated (it is, unless explicitly public).
+1. `AGENTS.md` — общерепозиторные правила (breaking changes Next.js 16).
+2. `.agents/skills/adding-routes/SKILL.md` — конвенции проекта.
+3. `templates/api-route.ts.tmpl` и/или `templates/page.tsx.tmpl` — готовые скаффолды.
+4. `src/proxy.ts` — чтобы решить, нужен ли новому роуту auth (по умолчанию — нужен, если явно не публичный).
 
-## Steps
+## Шаги
 
-1. **Plan in one paragraph.** Decide: page? API route? both? which Prisma models are touched?
-2. **Scaffold from the template.** Copy the relevant `templates/*.tmpl` into its destination and remove placeholder comments.
-3. **Wire data access.** If the feature needs the DB, use `prisma` from `@/lib/db`. Scope queries by `session.user.id`.
-4. **Wire Gateway access (if applicable).** Use `loadUserGatewayConfig(userId)` and `chatCompletion()` from `@/lib/openclaw`. For streaming, follow the pattern in `src/app/api/chat/route.ts`.
-5. **Client components.** Split interactive UI into `"use client"` components under `src/components/`. Do not import server-only modules from them.
-6. **Navigation.** If the page should appear in the sidebar, edit `src/components/chat/sidebar.tsx`. Otherwise link to it from the relevant page.
-7. **Prisma changes.** If new fields/models are needed:
-   - edit `prisma/schema.prisma`
-   - run `npm run db:migrate -- --name <slug>`
-   - commit the generated migration file.
-8. **Validate locally, in this order:**
+1. **План в один абзац.** Решите: страница? API-роут? и то и другое? какие модели Prisma затрагиваются?
+2. **Скаффолд из шаблона.** Скопируйте нужный `templates/*.tmpl` в место назначения и удалите комментарии-плейсхолдеры.
+3. **Подключите доступ к данным.** Если фиче нужна БД, используйте `prisma` из `@/lib/db`. Фильтруйте запросы по `session.user.id`.
+4. **Подключите Gateway (если нужно).** Используйте `loadUserGatewayConfig(userId)` и `chatCompletion()` из `@/lib/openclaw`. Для стриминга — паттерн из `src/app/api/chat/route.ts`.
+5. **Клиентские компоненты.** Интерактивный UI выносите в `"use client"` компоненты под `src/components/`. Не импортируйте в них серверные модули.
+6. **Навигация.** Если страница должна быть в сайдбаре — отредактируйте `src/components/chat/sidebar.tsx`. Иначе — поставьте ссылку с релевантной страницы.
+7. **Изменения Prisma.** Если нужны новые поля/модели:
+   - отредактируйте `prisma/schema.prisma`
+   - запустите `npm run db:migrate -- --name <slug>`
+   - закоммитьте сгенерированный файл миграции.
+8. **Локальная проверка, в этом порядке:**
    - `npm run lint`
    - `npm run typecheck`
    - `npm run build`
-9. **Smoke test** `npm run dev` — sign in, hit the new page/route, confirm behaviour.
-10. **PR.** Use the repo's PR template; mention the route path, the Prisma migration (if any), and any new env vars in the description.
+9. **Smoke-тест** через `npm run dev` — залогиньтесь, откройте новую страницу/роут, проверьте поведение.
+10. **PR.** Используйте PR-шаблон репозитория; в описании укажите путь роута, миграцию Prisma (если есть) и любые новые env-переменные.
 
-## Checklist (paste into PR description)
+## Чек-лист (вставить в описание PR)
 
-- [ ] Auth check in every new page/route
-- [ ] Zod validation for all request bodies
-- [ ] No raw secrets written to the DB (use `encryptSecret`)
-- [ ] Tailwind uses semantic tokens, no hex colors
-- [ ] Prisma migration committed (if schema changed)
-- [ ] `npm run lint && npm run typecheck && npm run build` all green
+- [ ] Auth-проверка в каждом новом роуте/странице
+- [ ] zod-валидация для всех тел запросов
+- [ ] Сырые секреты в БД не пишутся (используется `encryptSecret`)
+- [ ] В Tailwind — семантические токены, никаких hex
+- [ ] Миграция Prisma закоммичена (если менялась схема)
+- [ ] `npm run lint && npm run typecheck && npm run build` — все зелёные
 
-## Anti-patterns to avoid
+## Антипаттерны
 
-- Creating a second `PrismaClient`. There is one in `src/lib/db.ts`; import it.
-- Using `middleware.ts`. It was renamed to `proxy.ts` in Next.js 16.
-- Assuming `params` is synchronous. It is a `Promise` — always `await` it.
-- Putting `"use server"` at the top of a route handler. Route handlers are already server-only; `"use server"` is for Server Actions.
-- Importing `@/lib/db` from a `"use client"` file.
+- Создавать второй `PrismaClient`. Он один — в `src/lib/db.ts`, импортируйте оттуда.
+- Использовать `middleware.ts`. В Next.js 16 он переименован в `proxy.ts`.
+- Считать `params` синхронным. Это `Promise` — всегда `await`.
+- Ставить `"use server"` в начало route handler. Route handlers и так серверные; `"use server"` — для Server Actions.
+- Импортировать `@/lib/db` из `"use client"` файла.

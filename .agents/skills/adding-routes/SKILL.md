@@ -1,67 +1,67 @@
-# Adding routes and pages
+# Добавление роутов и страниц
 
-How to extend OpenClaw WebUI with a new API route, page, or both.
+Как расширить OpenClaw WebUI новым API-роутом, страницей или и тем, и другим.
 
-## File layout recap
+## Структура файлов
 
-- Public pages (e.g. login): `src/app/<segment>/page.tsx`.
-- Authenticated pages (sidebar + chat chrome): `src/app/(app)/<segment>/page.tsx`.
-- API route handlers: `src/app/api/<segment>/route.ts`.
-- Shared client components: `src/components/<area>/<name>.tsx`.
-- Shared server utilities: `src/lib/<name>.ts`.
+- Публичные страницы (например, login): `src/app/<segment>/page.tsx`.
+- Авторизованные страницы (с сайдбаром и обвязкой чата): `src/app/(app)/<segment>/page.tsx`.
+- Обработчики API-роутов: `src/app/api/<segment>/route.ts`.
+- Общие клиентские компоненты: `src/components/<area>/<name>.tsx`.
+- Общие серверные утилиты: `src/lib/<name>.ts`.
 
-The `(app)` route group is important — its layout checks the session and renders the sidebar. Put any authenticated UI under it so users can't land on a chromeless page by mistake.
+Группа `(app)` важна — её layout проверяет сессию и рендерит сайдбар. Любой авторизованный UI должен лежать внутри неё, чтобы пользователь не оказался на странице без сайдбара.
 
-## Conventions (enforced)
+## Конвенции (обязательны)
 
-1. **Auth first.** The first thing every page under `(app)/` and every API route does is call `auth()` and `redirect("/login")` / return 401. Never assume a session exists.
-2. **Async `params`.** In Next.js 16 `params` and `searchParams` are `Promise`s. Always destructure with `const { id } = await params;`.
-3. **Validate request bodies with zod.** Never trust incoming JSON.
-4. **Responses from route handlers** use `NextResponse.json(...)` (or a `Response` / `ReadableStream` for streaming).
-5. **Middleware lives in `src/proxy.ts`** (Next.js 16 renamed `middleware.ts`). Add public paths to the `PUBLIC_PATHS` array if your new page must bypass auth.
-6. **Prisma access** always goes through `prisma` from `src/lib/db.ts` — never create a second client.
-7. **Client components** must start with `"use client"`. Keep server-only imports (`@/lib/db`, `@/lib/auth`, `@/lib/crypto`) out of client files.
-8. **Secrets at rest** (e.g. Gateway tokens) are encrypted with `encryptSecret` from `src/lib/crypto.ts`. Never write raw tokens to the database.
-9. **Tailwind tokens.** Use the project's semantic color classes (`bg-background`, `bg-surface`, `bg-surface-2`, `text-foreground`, `text-muted`, `text-accent`, `text-danger`, `border-border`). Do not hard-code hex values.
-10. **Icons** come from `lucide-react`. Match the existing 16-px inline-size (`size-4`) usage.
+1. **Auth первым делом.** Любая страница в `(app)/` и любой API-роут в первую очередь вызывает `auth()` и `redirect("/login")` или возвращает 401. Никогда не предполагайте наличие сессии.
+2. **Async `params`.** В Next.js 16 `params` и `searchParams` — это `Promise`. Всегда деструктурируйте через `const { id } = await params;`.
+3. **Валидируйте тело запроса через zod.** Никогда не доверяйте входящему JSON.
+4. **Ответы из route handlers** — через `NextResponse.json(...)` (или `Response` / `ReadableStream` для стриминга).
+5. **Middleware живёт в `src/proxy.ts`** (Next.js 16 переименовал `middleware.ts`). Если новая страница должна обходить auth, добавьте её в массив `PUBLIC_PATHS`.
+6. **Доступ к Prisma** — только через `prisma` из `src/lib/db.ts`, никогда не создавайте второй клиент.
+7. **Клиентские компоненты** должны начинаться с `"use client"`. Не импортируйте из них серверные модули (`@/lib/db`, `@/lib/auth`, `@/lib/crypto`).
+8. **Секреты в БД** (например, токены Gateway) шифруются `encryptSecret` из `src/lib/crypto.ts`. Никогда не пишите сырые токены в базу.
+9. **Tailwind-токены.** Используйте семантические классы цветов проекта (`bg-background`, `bg-surface`, `bg-surface-2`, `text-foreground`, `text-muted`, `text-accent`, `text-danger`, `border-border`). Не хардкодите hex.
+10. **Иконки** — из `lucide-react`. Сохраняйте принятый размер 16px (`size-4`).
 
-## Templates
+## Шаблоны
 
-Three starter templates live in `templates/`:
+В `templates/` лежат три стартовых шаблона:
 
-- `templates/api-route.ts.tmpl` — authenticated API handler with zod validation.
-- `templates/page.tsx.tmpl` — authenticated page inside `(app)/`.
-- `templates/client-component.tsx.tmpl` — client component with the right directives and imports.
+- `templates/api-route.ts.tmpl` — авторизованный API-обработчик с zod-валидацией.
+- `templates/page.tsx.tmpl` — авторизованная страница внутри `(app)/`.
+- `templates/client-component.tsx.tmpl` — клиентский компонент с правильными директивами и импортами.
 
-Copy the file, rename placeholders, and strip comments you no longer need.
+Скопируйте файл, замените плейсхолдеры, удалите ненужные комментарии.
 
-## Adding a new **API route**
+## Добавление нового **API-роута**
 
-1. Create `src/app/api/<segment>/route.ts` from the API template.
-2. For dynamic segments, use `[param]` folder names and `params: Promise<{ param: string }>` in the handler.
-3. Add zod schemas at the top of the file (keep them local unless reused elsewhere).
-4. If the route needs DB access, import `prisma` and scope every query by `userId`.
-5. If the route calls the user's openclaw Gateway, use `loadUserGatewayConfig(userId)` from `@/lib/openclaw` — this handles decryption of the stored token.
+1. Создайте `src/app/api/<segment>/route.ts` из шаблона API.
+2. Для динамических сегментов используйте папки `[param]` и `params: Promise<{ param: string }>` в обработчике.
+3. zod-схемы кладите в начало файла (локально, если не переиспользуются).
+4. Если роуту нужна БД, импортируйте `prisma` и фильтруйте каждый запрос по `userId`.
+5. Если роут вызывает openclaw Gateway пользователя, используйте `loadUserGatewayConfig(userId)` из `@/lib/openclaw` — он сам расшифрует токен.
 
-## Adding a new **authenticated page**
+## Добавление новой **авторизованной страницы**
 
-1. Create `src/app/(app)/<segment>/page.tsx` from the page template.
-2. The page is automatically wrapped by the sidebar; don't re-add it.
-3. If the page needs a client-side form, split the interactive part into a `"use client"` component in `src/components/<area>/` and import it from the page.
-4. If the page needs to appear in the sidebar, edit `src/components/chat/sidebar.tsx` — there is a dedicated section at the bottom for "pinned" links (Settings, logout) where you can add more.
+1. Создайте `src/app/(app)/<segment>/page.tsx` из шаблона страницы.
+2. Сайдбар добавляется автоматически, не оборачивайте страницу повторно.
+3. Если на странице нужна интерактивная форма, выделите её в `"use client"` компонент в `src/components/<area>/` и импортируйте оттуда.
+4. Если страница должна появиться в сайдбаре — отредактируйте `src/components/chat/sidebar.tsx`. В конце есть отдельная секция для «закреплённых» ссылок (Settings, logout), туда можно добавить ещё.
 
-## Adding a Prisma model
+## Добавление модели Prisma
 
-1. Edit `prisma/schema.prisma`. Keep the order: Auth.js models → chat domain → per-user settings.
-2. Run `npm run db:migrate -- --name <description>` to create and apply a migration.
-3. `npm run db:generate` is triggered automatically but you can run it manually if you change the generator output.
-4. Regenerated Prisma code lives in `src/generated/prisma/`. Do not edit it.
+1. Отредактируйте `prisma/schema.prisma`. Соблюдайте порядок: модели Auth.js → доменные модели чата → пользовательские настройки.
+2. Запустите `npm run db:migrate -- --name <description>`, чтобы создать и применить миграцию.
+3. `npm run db:generate` запускается автоматически, но можно вызвать руками, если меняли вывод генератора.
+4. Сгенерированный код Prisma живёт в `src/generated/prisma/`. Не редактируйте его руками.
 
-## Checklist before opening a PR
+## Чек-лист перед PR
 
 - [ ] `npm run lint`
 - [ ] `npm run typecheck`
 - [ ] `npm run build`
-- [ ] No secrets in `.env` or code — only `.env.example` is committed.
-- [ ] New routes are auth-gated and validated.
-- [ ] If a new model was added, the migration under `prisma/migrations/` is committed.
+- [ ] Никаких секретов в `.env` или коде — коммитится только `.env.example`.
+- [ ] Новые роуты закрыты auth и валидируют ввод.
+- [ ] Если добавлена модель — миграция в `prisma/migrations/` закоммичена.

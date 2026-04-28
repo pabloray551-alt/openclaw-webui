@@ -1,6 +1,6 @@
-// Next.js 16 renamed `middleware.ts` → `proxy.ts`. This file protects every
-// route except `/login`, `/api/auth/*`, and static assets by redirecting
-// unauthenticated users to the login page.
+// Next.js 16 переименовал `middleware.ts` → `proxy.ts`. Этот файл защищает
+// все роуты, кроме `/login`, `/api/auth/*` и статики, редиректя
+// неавторизованных пользователей на страницу входа.
 
 import { auth } from "@/lib/auth";
 
@@ -18,13 +18,13 @@ export default auth((req) => {
     return Response.redirect(loginUrl);
   }
 
-  // Already signed in but sitting on /login — bounce to home.
+  // Уже залогинен, но стоит на /login — отправляем на главную.
   if (req.auth && nextUrl.pathname === "/login") {
     return Response.redirect(new URL("/", nextUrl.origin));
   }
 });
 
 export const config = {
-  // Match everything except Next internals and static files.
+  // Матчим всё, кроме внутренностей Next и статики.
   matcher: ["/((?!_next/|favicon.ico|.*\\.(?:png|jpg|svg|ico|webp|txt|xml)).*)"],
 };

@@ -125,7 +125,7 @@ export function ChatView({
             );
             if (parsed.done) break;
           } catch {
-            // ignore parse errors on keep-alives
+            // игнорируем ошибки парсинга на keep-alive-чанках
           }
         }
       }
@@ -143,7 +143,7 @@ export function ChatView({
     } finally {
       abortRef.current = null;
       setIsStreaming(false);
-      // Refresh conversation titles in sidebar (auto-title on first message).
+      // Обновляем заголовки диалогов в сайдбаре (авто-заголовок по первому сообщению).
       window.dispatchEvent(new Event("openclaw:conversations-changed"));
       router.refresh();
     }

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { encryptSecret } from "@/lib/crypto";
 
 /**
- * GET /api/settings — return the current user's Gateway settings (no token).
+ * GET /api/settings — настройки Gateway текущего пользователя (без самого токена).
  */
 export async function GET() {
   const session = await auth();
@@ -34,9 +34,9 @@ const putSchema = z.object({
 });
 
 /**
- * PUT /api/settings — upsert the user's Gateway settings. The token is
- * encrypted at rest; sending an empty string leaves the existing token alone,
- * sending `clearToken: true` removes it.
+ * PUT /api/settings — upsert настроек Gateway пользователя. Токен хранится
+ * зашифрованным; пустая строка оставляет существующий токен как есть,
+ * `clearToken: true` — удаляет.
  */
 export async function PUT(request: Request) {
   const session = await auth();

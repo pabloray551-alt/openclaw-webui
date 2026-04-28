@@ -1,111 +1,107 @@
 # OpenClaw WebUI
 
-A ChatGPT-style web client for [openclaw/openclaw](https://github.com/openclaw/openclaw).
+Веб-клиент в стиле ChatGPT для [openclaw/openclaw](https://github.com/openclaw/openclaw).
 
-- Log in with an email magic link.
-- Chat with streaming responses against your own openclaw Gateway.
-- Conversation history is stored locally (SQLite).
-- Per-user encrypted Gateway URL + token.
+- Вход по email через magic link.
+- Чат с потоковым (streaming) ответом от вашего собственного openclaw Gateway.
+- История диалогов хранится локально (SQLite).
+- URL и токен Gateway шифруются на каждого пользователя.
 
-## Stack
+## Стек
 
-- **Next.js 16** (App Router, Turbopack) + **TypeScript** + **Tailwind v4** + **shadcn-style UI primitives**
-- **Auth.js v5** (email magic link; Prisma session adapter)
-- **Prisma 7** + **SQLite** (swap to Postgres by changing the datasource and the adapter)
-- **BFF** to the openclaw Gateway using an OpenAI-compatible `/v1/chat/completions` SSE contract
-- **`lucide-react`** icons, **`react-markdown`** + **`rehype-highlight`** for rendered responses
+- **Next.js 16** (App Router, Turbopack) + **TypeScript** + **Tailwind v4** + **UI-примитивы в стиле shadcn**
+- **Auth.js v5** (email magic link; адаптер сессий через Prisma)
+- **Prisma 7** + **SQLite** (на Postgres переключается заменой datasource и адаптера)
+- **BFF** к openclaw Gateway по OpenAI-совместимому контракту `/v1/chat/completions` поверх SSE
+- **`lucide-react`** — иконки, **`react-markdown`** + **`rehype-highlight`** — рендер ответов
 
-## Quick start
+## Быстрый старт
 
 ```bash
 cp .env.example .env
-# Generate AUTH_SECRET and ENCRYPTION_KEY (32-byte base64 each):
+# Сгенерировать AUTH_SECRET и ENCRYPTION_KEY (по 32 байта в base64):
 echo "AUTH_SECRET=$(openssl rand -base64 32)" >> .env
 echo "ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env
 
-npm install          # runs `prisma generate` via postinstall
-npm run db:migrate   # apply migrations to ./dev.db
+npm install          # postinstall запустит `prisma generate`
+npm run db:migrate   # применить миграции к ./dev.db
 npm run dev
 ```
 
-Open http://localhost:3000, enter your email, and **look in the terminal** — the magic login link is printed to the server console when no SMTP is configured, so you can log in instantly without any external service.
+Откройте http://localhost:3000, введите email и **посмотрите в терминал** — пока SMTP не настроен, magic-link печатается прямо в консоль сервера, так что можно залогиниться сразу же без внешних сервисов.
 
-Once signed in:
+После входа:
 
-1. Go to **Settings** (`/settings`).
-2. Enter your openclaw Gateway URL (e.g. `https://gateway.example.com`) and, if required, a bearer token.
-3. Go back to the chat and start messaging.
+1. Зайдите в **Settings** (`/settings`).
+2. Введите URL вашего openclaw Gateway (например, `https://gateway.example.com`) и, если нужно, bearer-токен.
+3. Возвращайтесь в чат и пишите сообщения.
 
-## Environment variables
+## Переменные окружения
 
-| Variable | Required | What it does |
+| Переменная | Обязательна | Назначение |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | SQLite connection string. Default: `file:./dev.db`. |
-| `AUTH_SECRET` | yes | Auth.js session encryption key. Generate with `openssl rand -base64 32`. |
-| `ENCRYPTION_KEY` | yes | 32-byte base64 key used to encrypt stored Gateway tokens at rest. |
-| `AUTH_EMAIL_SERVER` | no | SMTP URL, e.g. `smtp://user:pass@smtp.example.com:587`. If unset, magic links are logged to the server console (dev mode). |
-| `AUTH_EMAIL_FROM` | no | From address for magic-link emails. |
-| `NEXT_PUBLIC_DEFAULT_GATEWAY_URL` | no | Hint shown as the placeholder in Settings. |
+| `DATABASE_URL` | да | Строка подключения к SQLite. По умолчанию: `file:./dev.db`. |
+| `AUTH_SECRET` | да | Ключ шифрования сессий Auth.js. Сгенерировать: `openssl rand -base64 32`. |
+| `ENCRYPTION_KEY` | да | 32-байтный base64-ключ для шифрования токенов Gateway в БД. |
+| `AUTH_EMAIL_SERVER` | нет | SMTP URL, например `smtp://user:pass@smtp.example.com:587`. Если не задан — magic link пишется в консоль сервера (dev). |
+| `AUTH_EMAIL_FROM` | нет | Адрес отправителя для писем с magic link. |
+| `NEXT_PUBLIC_DEFAULT_GATEWAY_URL` | нет | Подсказка-плейсхолдер в Settings. |
 
-## Scripts
+## Скрипты
 
-- `npm run dev` — start the dev server with HMR.
-- `npm run build` — production build.
-- `npm run start` — run the production build.
-- `npm run lint` — ESLint (Next.js + TypeScript rules).
+- `npm run dev` — dev-сервер с HMR.
+- `npm run build` — production-сборка.
+- `npm run start` — запуск production-сборки.
+- `npm run lint` — ESLint (правила Next.js + TypeScript).
 - `npm run typecheck` — `tsc --noEmit`.
 - `npm run db:migrate` — `prisma migrate dev`.
-- `npm run db:generate` — regenerate the Prisma client.
+- `npm run db:generate` — пересобрать Prisma-клиент.
 
-## Project layout
+## Структура проекта
 
 ```
 src/
   app/
-    layout.tsx              ← root html/body, fonts, globals
-    login/page.tsx          ← magic-link login form
-    (app)/                  ← authenticated layout (sidebar + main)
+    layout.tsx              ← корневой html/body, шрифты, globals
+    login/page.tsx          ← форма входа по magic link
+    (app)/                  ← layout для авторизованных (сайдбар + основная область)
       layout.tsx
-      page.tsx              ← redirects to latest or fresh conversation
-      c/[id]/page.tsx       ← a single conversation
-      settings/page.tsx     ← Gateway URL + token
+      page.tsx              ← редирект на последний или новый диалог
+      c/[id]/page.tsx       ← один диалог
+      settings/page.tsx     ← URL и токен Gateway
     api/
-      auth/[...nextauth]/   ← Auth.js handlers
-      conversations/        ← CRUD for conversations
-      chat/route.ts         ← POST: SSE-streamed proxy to the Gateway
-      settings/route.ts     ← GET/PUT per-user Gateway config
+      auth/[...nextauth]/   ← обработчики Auth.js
+      conversations/        ← CRUD по диалогам
+      chat/route.ts         ← POST: SSE-стриминг прокси к Gateway
+      settings/route.ts     ← GET/PUT настроек Gateway пользователя
   components/
     chat/                   ← Sidebar, ChatView, MessageBubble, Markdown
     settings/               ← SettingsForm
-    ui/                     ← Button, Input, Textarea primitives
+    ui/                     ← примитивы Button, Input, Textarea
   lib/
-    auth.ts                 ← NextAuth v5 config
-    db.ts                   ← Prisma client singleton
-    openclaw.ts             ← Gateway client + SSE parser
-    crypto.ts               ← AES-256-GCM encryption for stored tokens
-    utils.ts                ← `cn()` helper
-  proxy.ts                  ← Next.js 16 proxy (formerly middleware) — auth-gates all pages
-  generated/prisma/         ← Prisma client output (gitignored)
-  types/next-auth.d.ts      ← Session type augmentation
+    auth.ts                 ← конфигурация NextAuth v5
+    db.ts                   ← синглтон Prisma-клиента
+    openclaw.ts             ← клиент Gateway + парсер SSE
+    crypto.ts               ← AES-256-GCM шифрование токенов
+    utils.ts                ← хелпер `cn()`
+  proxy.ts                  ← Next.js 16 proxy (бывший middleware) — auth-гейт всех страниц
+  generated/prisma/         ← вывод Prisma-клиента (в .gitignore)
+  types/next-auth.d.ts      ← расширение типов сессии
 
 prisma/
-  schema.prisma             ← Auth.js + Chat + UserSettings models
-  migrations/               ← Committed migration history
+  schema.prisma             ← модели Auth.js + чата + UserSettings
+  migrations/               ← закоммиченная история миграций
 
-templates/                  ← Scaffolding templates used by the "Add route" playbook
-.agents/skills/             ← Skills for Devin / Claude / other agents
+templates/                  ← шаблоны для плейбука "Add route"
+.agents/skills/             ← скиллы для Devin / Claude / других агентов
 ```
 
-## Adding a new route or page
+## Добавление нового роута или страницы
 
-The `.agents/skills/adding-routes/SKILL.md` document describes the exact conventions this project uses for new routes and pages, including the templates in `templates/`. A Devin playbook at `.devin/playbooks/add-route.md` turns this into a one-shot automation — point an agent at that playbook and describe what you want in one sentence, e.g. *"add a page at `/skills` that lists the user's installed skills from the Gateway."*
+В `.agents/skills/adding-routes/SKILL.md` описаны точные конвенции проекта для новых роутов и страниц, включая шаблоны из `templates/`. Devin-плейбук `.devin/playbooks/add-route.md` превращает это в one-shot-автоматизацию: достаточно указать агенту на этот плейбук и одной фразой описать задачу, например *«добавь страницу `/skills`, которая показывает установленные у пользователя скиллы из Gateway»*.
 
-## Notes
+## Замечания
 
-- The chat BFF speaks OpenAI-compatible `/v1/chat/completions` streaming by default. If your Gateway exposes a different endpoint or message shape, adapt `src/lib/openclaw.ts#chatCompletion()` — the rest of the pipeline is transport-agnostic.
-- Tokens are encrypted with AES-256-GCM using `ENCRYPTION_KEY`. **Losing that key means all stored Gateway tokens become unrecoverable.**
-- `src/generated/prisma/` is generated code and is excluded from ESLint and git.
-
-## License
-
-MIT.
+- BFF чата по умолчанию говорит по OpenAI-совместимому стримингу `/v1/chat/completions`. Если ваш Gateway использует другой эндпоинт или формат — поправьте `src/lib/openclaw.ts#chatCompletion()`, остальной пайплайн транспортно-нейтрален.
+- Auth по умолчанию — только email. Чтобы добавить Google/GitHub, добавьте провайдера в `src/lib/auth.ts` и задайте соответствующие `AUTH_<PROVIDER>_ID` / `_SECRET`.
+- В dev режиме адаптер `@prisma/adapter-better-sqlite3` обязателен — Prisma 7 больше не поддерживает старый драйвер SQLite напрямую.

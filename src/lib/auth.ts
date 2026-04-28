@@ -5,11 +5,11 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db";
 
 /**
- * Auth.js (NextAuth v5) configuration.
+ * Конфигурация Auth.js (NextAuth v5).
  *
- * Authentication uses email magic links. In development, if AUTH_EMAIL_SERVER
- * is not configured the magic link URL is printed to the server console —
- * no SMTP provider is required to try the app.
+ * Аутентификация — по email magic link. В dev-режиме, если AUTH_EMAIL_SERVER
+ * не задан, URL magic-link печатается в консоль сервера — SMTP-провайдер
+ * не нужен, чтобы попробовать приложение.
  */
 const hasEmailServer = Boolean(process.env.AUTH_EMAIL_SERVER);
 
@@ -22,9 +22,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   providers: [
     Nodemailer({
-      // Nodemailer insists on a truthy `server`. When no SMTP is configured
-      // we set a placeholder and override `sendVerificationRequest` below to
-      // log the link to the server console instead of actually sending email.
+      // Nodemailer требует truthy `server`. Когда SMTP не настроен,
+      // мы ставим плейсхолдер и переопределяем `sendVerificationRequest`
+      // ниже, чтобы вместо отправки письма писать ссылку в консоль сервера.
       server:
         process.env.AUTH_EMAIL_SERVER ?? "smtp://localhost:1025",
       from: process.env.AUTH_EMAIL_FROM ?? "no-reply@openclaw.local",

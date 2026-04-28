@@ -2,19 +2,20 @@ import { prisma } from "@/lib/db";
 import { decryptSecret } from "@/lib/crypto";
 
 // ---------------------------------------------------------------------------
-// openclaw Gateway client
+// Клиент openclaw Gateway
 // ---------------------------------------------------------------------------
 //
-// The Gateway HTTP surface of openclaw/openclaw is still evolving, and the
-// specific chat endpoint depends on which version the user is running. To keep
-// this client portable we target a generic OpenAI-compatible `/v1/chat/completions`
-// endpoint with SSE streaming, which is the shape most community gateways
-// (including openclaw's built-in LLM proxy) expose today. Users configure the
-// URL + optional bearer token in the settings page.
+// HTTP-поверхность openclaw/openclaw всё ещё развивается, и конкретный
+// чат-эндпоинт зависит от версии у пользователя. Чтобы клиент оставался
+// переносимым, мы целимся в обобщённый OpenAI-совместимый эндпоинт
+// `/v1/chat/completions` с SSE-стримингом — именно его сегодня выставляет
+// большинство публичных gateway'ев (в том числе встроенный LLM-прокси
+// openclaw). URL и опциональный bearer-токен пользователь настраивает
+// на странице Settings.
 //
-// If you need to point at a different endpoint or message shape, adapt
-// `chatCompletion()` below — the rest of the app flows SSE chunks straight
-// through to the browser.
+// Если нужно подключиться к другому эндпоинту или формату сообщений,
+// адаптируйте `chatCompletion()` ниже — остальной пайплайн просто
+// прокачивает SSE-чанки в браузер без изменений.
 
 export type ChatRole = "system" | "user" | "assistant";
 
@@ -36,8 +37,8 @@ export interface GatewayConfig {
 }
 
 /**
- * Load the per-user Gateway config from the database, decrypting the token.
- * Returns null if the user has not configured a Gateway yet.
+ * Загружает Gateway-конфиг пользователя из БД и расшифровывает токен.
+ * Возвращает null, если пользователь ещё не настроил Gateway.
  */
 export async function loadUserGatewayConfig(
   userId: string
@@ -62,8 +63,8 @@ export async function loadUserGatewayConfig(
 }
 
 /**
- * Call an OpenAI-compatible `/v1/chat/completions` endpoint with SSE streaming
- * and return the raw Response so the caller can pipe the body to the browser.
+ * Вызывает OpenAI-совместимый `/v1/chat/completions` со стримингом SSE
+ * и возвращает сырой Response, чтобы вызывающий код мог прокинуть тело в браузер.
  */
 export async function chatCompletion(
   config: GatewayConfig,
@@ -88,8 +89,8 @@ export async function chatCompletion(
 }
 
 /**
- * Parse an OpenAI-compatible SSE stream into incremental content deltas.
- * Yields plain string chunks as they arrive.
+ * Парсит OpenAI-совместимый SSE-поток в инкрементальные content-дельты.
+ * Возвращает чанки строки по мере их поступления.
  */
 export async function* parseContentDeltas(
   stream: ReadableStream<Uint8Array>
@@ -117,7 +118,7 @@ export async function* parseContentDeltas(
         const delta = parsed.choices?.[0]?.delta?.content;
         if (delta) yield delta;
       } catch {
-        // Ignore malformed chunks — Gateways occasionally send keep-alives.
+        // Игнорируем битые чанки — gateway'и иногда шлют keep-alive.
       }
     }
   }

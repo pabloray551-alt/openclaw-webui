@@ -1,5 +1,5 @@
-// OpenClaw WebUI — Prisma schema
-// Auth.js models + chat history + per-user Gateway settings.
+// OpenClaw WebUI — Prisma-схема
+// Модели Auth.js + история чата + настройки Gateway на каждого пользователя.
 
 generator client {
   provider = "prisma-client"
@@ -11,7 +11,7 @@ datasource db {
 }
 
 // ---------------------------------------------------------------------------
-// Auth.js (NextAuth v5) core models
+// Основные модели Auth.js (NextAuth v5)
 // ---------------------------------------------------------------------------
 
 model User {
@@ -67,7 +67,7 @@ model VerificationToken {
 }
 
 // ---------------------------------------------------------------------------
-// Chat domain
+// Домен чата
 // ---------------------------------------------------------------------------
 
 model Conversation {
@@ -95,7 +95,7 @@ model Message {
   @@index([conversationId, createdAt])
 }
 
-// Per-user openclaw Gateway connection (URL + encrypted token).
+// Подключение к openclaw Gateway на каждого пользователя (URL + зашифрованный токен).
 model UserSettings {
   userId         String  @id
   gatewayUrl     String?

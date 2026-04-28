@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 
-// AES-256-GCM encryption for secrets stored at rest (e.g. Gateway tokens).
-// The key is read from ENCRYPTION_KEY (32 bytes, base64). Format:
+// AES-256-GCM шифрование секретов в хранилище (например, токенов Gateway).
+// Ключ берётся из ENCRYPTION_KEY (32 байта, base64). Формат:
 //   <iv(base64)>:<tag(base64)>:<ciphertext(base64)>
 
 const ALGO = "aes-256-gcm";
@@ -11,12 +11,12 @@ function getKey(): Buffer {
   const raw = process.env.ENCRYPTION_KEY;
   if (!raw) {
     throw new Error(
-      "ENCRYPTION_KEY is not set. Generate one with `openssl rand -base64 32`."
+      "ENCRYPTION_KEY не задан. Сгенерируйте: `openssl rand -base64 32`."
     );
   }
   const key = Buffer.from(raw, "base64");
   if (key.length !== 32) {
-    throw new Error("ENCRYPTION_KEY must decode to 32 bytes (base64).");
+    throw new Error("ENCRYPTION_KEY должен раскодироваться в 32 байта (base64).");
   }
   return key;
 }
@@ -34,7 +34,7 @@ export function decryptSecret(payload: string): string {
   const key = getKey();
   const [ivB64, tagB64, ctB64] = payload.split(":");
   if (!ivB64 || !tagB64 || !ctB64) {
-    throw new Error("Invalid encrypted payload");
+    throw new Error("Некорректный зашифрованный payload");
   }
   const decipher = crypto.createDecipheriv(
     ALGO,
